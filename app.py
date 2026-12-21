@@ -4,9 +4,9 @@ import magazyn
 
 # Ustawienia strony
 st.set_page_config(page_title="System Magazynowy", layout="centered")
-st.title("📦 Prosty System Magazynowy - Etap 1")
+st.title("📦 Prosty System Magazynowy z Cenami - Etap 1")
 
-# Inicjalizacja danych w sesji (generowane tylko raz na sesję)
+# Inicjalizacja danych w sesji
 if "towary" not in st.session_state:
     st.session_state["towary"] = magazyn.generuj_towary(seed=42)
 
@@ -14,7 +14,6 @@ st.subheader("Zarządzanie asortymentem")
 
 # Formularz operacji na magazynie
 with st.form("formularz_magazynowy", clear_on_submit=False):
-    # Pole wyboru: wpisanie nowego towaru lub wybranie z listy rozwijanej
     lista_towarow = sorted(st.session_state["towary"]["nazwa"].tolist())
     
     nazwa_towaru = st.text_input(
@@ -24,13 +23,19 @@ with st.form("formularz_magazynowy", clear_on_submit=False):
     
     st.caption(f"Podpowiedź (istniejące towary): {', '.join(lista_towarow[:4])}... ")
     
-    # Wybór ilości
     ilosc = st.number_input("Ilość (min. 1):", min_value=1, value=1, step=1)
     
-    # Wybór typu operacji
+    # Opcjonalne pole ceny jednostkowej przy przyjęciu towaru
+    cena_jednostkowa = st.number_input(
+        "Cena jednostkowa (PLN) - opcjonalnie przy przyjęciu:", 
+        min_value=0.0, 
+        value=0.0, 
+        step=0.01,
+        format="%.2f"
+    )
+    
     operacja = st.radio("Typ operacji:", ["Przyjęcie", "Wydanie"])
     
-    # Przycisk zatwierdzenia formularza
     zatwierdz = st.form_submit_button("Wykonaj operację")
 
 # Obsługa akcji po kliknięciu przycisku
@@ -40,15 +45,15 @@ if zatwierdz:
     else:
         try:
             if operacja == "Przyjęcie":
-                # Wywołanie funkcji przyjęcia i zapis w st.session_state
+                cena_arg = cena_jednostkowa if cena_jednostkowa > 0 else None
                 st.session_state["towary"] = magazyn.przyjecie(
                     st.session_state["towary"], 
                     nazwa_towaru, 
-                    ilosc
+                    ilosc,
+                    cena=cena_arg
                 )
                 st.success(f"Pomyślnie przyjęto towar: {nazwa_towaru} (ilość: {ilosc})")
             elif operacja == "Wydanie":
-                # Wywołanie funkcji wydania i zapis w st.session_state
                 st.session_state["towary"] = magazyn.wydanie(
                     st.session_state["towary"], 
                     nazwa_towaru, 
@@ -56,7 +61,6 @@ if zatwierdz:
                 )
                 st.success(f"Pomyślnie wydano towar: {nazwa_towaru} (ilość: {ilosc})")
         except ValueError as e:
-            # Prezentacja błędów z logiki biznesowej
             st.error(str(e))
 
 # Prezentacja aktualnego stanu magazynu pod formularzem
