@@ -21,8 +21,6 @@ with st.form("formularz_magazynowy", clear_on_submit=False):
         help="Wpisz nazwę nowego towaru lub istniejącego z listy."
     ).strip()
     
-    st.caption(f"Podpowiedź (istniejące towary): {', '.join(lista_towarow[:4])}... ")
-    
     ilosc = st.number_input("Ilość (min. 1):", min_value=1, value=1, step=1)
     
     # Opcjonalne pole ceny jednostkowej przy przyjęciu towaru
