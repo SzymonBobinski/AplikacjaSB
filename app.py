@@ -31,8 +31,6 @@ with st.form("formularz_magazynowy", clear_on_submit=False):
         help="Wpisz nazwę nowej zabawki lub wybierz z listy poniżej."
     ).strip()
     
-    st.caption(f"❄️ Sugestie z worka Mikołaja: {', '.join(lista_towarow[:4])}... ")
-    
     ilosc = st.number_input("Ilość prezentów (min. 1):", min_value=1, value=1, step=1)
     
     cena_jednostkowa = st.number_input(
